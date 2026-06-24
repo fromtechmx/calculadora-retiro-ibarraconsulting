@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0F1F3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Calculadora de Retiro IMSS | Ibarra Consulting</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+
+  :root {
+    --navy:       #0F1F3D;
+    --navy-light: #1A3260;
+    --gold:       #C9A84C;
+    --gold-light: #E8C96A;
+    --bone:       #F5F0E8;
+    --bone-dark:  #EAE3D5;
+    --slate:      #4A5568;
+    --slate-light:#718096;
+    --white:      #FFFFFF;
+    --danger:     #C0392B;
+    --warning:    #E67E22;
+    --success:    #27AE60;
+    --border:     #D4C9B8;
+    --radius-card: 16px;
+    --radius-input: 12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bone);
+    color: var(--navy);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .logo-area { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: var(--navy); font-size: 14px;
+    font-family: 'Playfair Display', serif;
+    flex-shrink: 0;
+  }
+  .logo-text .company { font-size: 14px; font-weight: 700; color: var(--white); }
+  .logo-text .tagline { font-size: 10px; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+  .header-badge {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    color: var(--gold);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    padding: 32px 20px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 6vw, 42px);
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── REGIME SELECTOR ── */
+  .regime-wrap {
+    padding: 0 16px;
+    margin-top: -20px;
+    position: relative;
+    z-index: 10;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .regime-box {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    box-shadow: 0 8px 30px rgba(15,31,61,0.14);
+  }
+  .regime-label-top {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--slate-light);
+    margin-bottom: 12px;
+  }
+  .regime-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .regime-card {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+    background: var(--bone);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .regime-card:active { transform: scale(0.97); }
+  .regime-card.active { border-color: var(--navy); background: var(--navy); }
+  .regime-card.active .rc-title { color: var(--white); }
+  .regime-card.active .rc-sub  { color: rgba(255,255,255,0.55); }
+  .regime-card.active .rc-badge{ background: var(--gold); color: var(--navy); }
+  .rc-badge {
+    display: inline-block;
+    font-size: 9px; font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--bone-dark);
+    color: var(--slate);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .rc-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; line-height: 1.3; }
+  .rc-sub   { font-size: 10px; color: var(--slate-light); line-height: 1.35; }
+
+  /* ── MAIN CONTENT ── */
+  .content {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ── FORM CARD ── */
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(15,31,61,0.07);
+  }
+  .form-section {
+    padding: 20px;
+    border-bottom: 1px solid var(--bone-dark);
+  }
+  .form-section:last-child { border-bottom: none; }
+  .section-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field-full { grid-column: 1 / -1; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 6px;
+  }
+  .field .hint {
+    font-size: 10px;
+    color: var(--slate-light);
+    margin-top: 5px;
+    line-height: 1.4;
+  }
+
+  /* Inputs — tamaño táctil mínimo 44px */
+  input[type="number"],
+  input[type="date"],
+  select {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-input);
+    font-size: 16px; /* evita zoom en iOS */
+    font-family: 'Inter', sans-serif;
+    color: var(--navy);
+    background: var(--bone);
+    transition: border-color 0.15s, background 0.15s;
+    -moz-appearance: textfield;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--navy);
+    background: var(--white);
+  }
+
+  .prefix-field { position: relative; }
+  .prefix-field .prefix {
+    position: absolute;
+    left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 14px; font-weight: 700; color: var(--slate-light);
+    pointer-events: none;
+  }
+  .prefix-field input { padding-left: 28px; }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .toggle-text .toggle-label { font-size: 13px; font-weight: 600; }
+  .toggle-text .toggle-sub   { font-size: 11px; color: var(--slate-light); margin-top: 2px; }
+  .toggle {
+    position: relative; width: 48px; height: 28px; flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 28px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 22px; height: 22px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .toggle input:checked + .toggle-slider { background: var(--navy); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+  /* ── CALC BUTTON ── */
+  .calc-btn {
+    width: 100%;
+    min-height: 56px;
+    padding: 0 20px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: var(--radius-input);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.1s;
+    letter-spacing: 0.3px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .calc-btn:active { transform: scale(0.98); background: var(--navy-light); }
+  .calc-btn .btn-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.65;
+    margin-top: 3px;
+  }
+
+  /* ── RESULTS PANEL ── */
+  .results-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .result-card {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(15,31,61,0.07);
+  }
+  .result-header {
+    background: var(--navy);
+    padding: 16px 20px;
+  }
+  .result-header h3 {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 4px;
+  }
+  .result-header .big-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 38px);
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .result-header .big-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 5px;
+  }
+  .result-body { padding: 16px 20px; }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--bone-dark);
+    gap: 8px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .s-label { font-size: 13px; color: var(--slate); flex: 1; }
+  .stat-row .s-val   { font-size: 13px; font-weight: 700; color: var(--navy); text-align: right; white-space: nowrap; }
+  .stat-row .s-val.good { color: var(--success); }
+  .stat-row .s-val.warn { color: var(--warning); }
+  .stat-row .s-val.bad  { color: var(--danger); }
+
+  /* ── BRECHA THERMOMETER ── */
+  .brecha-card { background: var(--white); border-radius: var(--radius-card); overflow: hidden; box-shadow: 0 2px 12px rgba(15,31,61,0.07); }
+  .brecha-top {
+    padding: 18px 20px;
+    background: linear-gradient(135deg, var(--navy) 0%, #1A3260 100%);
+  }
+  .brecha-top h3 {
+    font-size: 9px; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+  }
+  .brecha-amounts {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 14px;
+  }
+  .ba-item { text-align: center; }
+  .ba-label { font-size: 9px; color: rgba(255,255,255,0.5); margin-bottom: 3px; letter-spacing: 0.5px; }
+  .ba-val   { font-size: 18px; font-weight: 800; color: white; }
+  .ba-val.gold { color: var(--gold); }
+  .ba-sep   { font-size: 20px; color: rgba(255,255,255,0.2); padding-bottom: 2px; }
+  .thermo-track {
+    height: 12px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 7px;
+  }
+  .thermo-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-light), var(--gold));
+    border-radius: 6px;
+    transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+    min-width: 4px;
+  }
+  .thermo-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+  }
+  .thermo-labels .pct { color: var(--gold-light); font-weight: 700; }
+  .brecha-body { padding: 16px 20px; }
+  .brecha-gap-box {
+    background: var(--bone);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brecha-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .brecha-icon.bad  { background: rgba(192,57,43,0.12); }
+  .brecha-icon.warn { background: rgba(230,126,34,0.12); }
+  .brecha-icon.good { background: rgba(39,174,96,0.12);  }
+  .brecha-gap-text .main { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .brecha-gap-text .sub  { font-size: 11px; color: var(--slate-light); margin-top: 2px; }
+
+  /* ── SIMULADOR VOL ── */
+  .ap-vol-card {
+    background: var(--navy);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    color: white;
+  }
+  .ap-vol-card h3 {
+    font-size: 9px; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+  }
+  .ap-vol-card .ap-desc {
+    font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 14px; line-height: 1.5;
+  }
+  .vol-slider-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    outline: none;
+    min-height: auto;
+    border: none;
+    padding: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    background: var(--gold);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 24px; height: 24px;
+    background: var(--gold);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+  }
+  .vol-amount {
+    font-size: 16px; font-weight: 800; color: var(--gold);
+    min-width: 80px; text-align: right; white-space: nowrap;
+  }
+  .vol-impact {
+    background: rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.8);
+  }
+  .vol-impact .vi-num { color: var(--gold); font-weight: 700; }
+  .fiscal-note {
+    margin-top: 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 10px;
+    line-height: 1.5;
+  }
+  .fiscal-note strong { color: var(--gold); }
+
+  /* ── SEMANAS ── */
+  .semanas-card {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(15,31,61,0.07);
+  }
+  .semanas-card h3 {
+    font-size: 9px; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+  }
+  .sem-progress {
+    height: 8px; background: var(--bone-dark);
+    border-radius: 4px; overflow: hidden; margin: 8px 0;
+  }
+  .sem-fill { height: 100%; border-radius: 4px; transition: width 0.7s ease; }
+  .sem-fill.ok   { background: var(--success); }
+  .sem-fill.warn { background: var(--warning); }
+  .sem-fill.bad  { background: var(--danger);  }
+  .sem-footer {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--slate-light); margin-top: 4px;
+  }
+  .sem-alerta {
+    margin-top: 10px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--slate-light);
+  }
+  .sem-alerta strong { color: var(--danger); }
+
+  /* ── ESCENARIOS ── */
+  .escenarios-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .escenario-box {
+    background: var(--bone);
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .escenario-box:active { transform: scale(0.97); }
+  .escenario-box.active { border-color: var(--gold); background: rgba(201,168,76,0.1); }
+  .e-label  { font-size: 9px; color: var(--slate-light); margin-bottom: 2px; }
+  .e-age    { font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .e-pension{ font-size: 12px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+  .e-sub    { font-size: 9px; color: var(--slate-light); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--slate-light);
+  }
+  .empty-state .es-icon { font-size: 44px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ── DISCLAIMER ── */
+  .disclaimer {
+    max-width: 1100px;
+    margin: 0 auto 32px;
+    padding: 0 16px;
+  }
+  .disclaimer-inner {
+    background: var(--bone-dark);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 11px;
+    color: var(--slate);
+    line-height: 1.6;
+  }
+  .disclaimer-inner strong { color: var(--navy); }
+
+  /* ────────────────────────────
+     MOBILE — pantalla ≤ 700px
+  ──────────────────────────── */
+  @media (max-width: 700px) {
+    /* Hero más compacto */
+    .hero { padding: 24px 16px 42px; }
+
+    /* Selector de régimen: columna única */
+    .regime-wrap  { padding: 0 12px; margin-top: -18px; }
+    .regime-box   { padding: 12px; }
+    .regime-cards { grid-template-columns: 1fr; gap: 6px; }
+    .rc-sub       { display: none; } /* texto secundario sale en móvil para ahorrar espacio */
+
+    /* Contenido apilado */
+    .content {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 0 12px;
+      margin-top: 20px;
+    }
+
+    /* Formulario: campos full width en móvil */
+    .fields-grid { grid-template-columns: 1fr; }
+    .field-full  { grid-column: auto; }
+
+    /* Inputs más grandes */
+    input[type="number"],
+    input[type="date"],
+    select {
+      min-height: 52px;
+      font-size: 16px; /* CRÍTICO: evita zoom automático en iOS */
+      border-radius: 10px;
+    }
+
+    /* Resultados se muestran DEBAJO del form en móvil */
+    .results-panel { order: 2; }
+    .form-card     { order: 1; }
+
+    /* Botón calcular sticky en móvil */
+    .calc-btn-wrap {
+      position: sticky;
+      bottom: 0;
+      background: var(--white);
+      padding: 12px 20px 16px;
+      margin: 0 -20px -20px;
+      border-top: 1px solid var(--bone-dark);
+    }
+
+    /* Texto del hero más pequeño */
+    .logo-text .tagline { display: none; }
+
+    .ba-val { font-size: 15px; }
+    .vol-amount { font-size: 14px; min-width: 70px; }
+  }
+
+  /* ── TABLET 700–900px ── */
+  @media (min-width: 701px) and (max-width: 900px) {
+    .content { grid-template-columns: 1fr; }
+    .fields-grid { grid-template-columns: 1fr 1fr; }
+    .regime-cards { grid-template-columns: repeat(3,1fr); }
+  }
+
+  /* ── Animación suave en resultados ── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .result-card, .brecha-card, .ap-vol-card, .semanas-card {
+    animation: fadeIn 0.3s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-area">
+    <div class="logo-mark">IC</div>
+    <div class="logo-text">
+      <div class="company">Ibarra Consulting</div>
+      <div class="tagline">Planeación Financiera</div>
+    </div>
+  </div>
+  <div class="header-badge">Gratis</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>¿Cuánto recibirás<br>cuando te <span>jubiles?</span></h1>
+  <p>Conoce tu pensión estimada, tu brecha y qué hacer hoy para cerrarla.</p>
+</div>
+
+<!-- RÉGIMEN -->
+<div class="regime-wrap">
+  <div class="regime-box">
+    <div class="regime-label-top">¿Cuál es tu situación laboral?</div>
+    <div class="regime-cards">
+      <div class="regime-card active" onclick="setRegime('97')" id="card-97">
+        <div class="rc-badge">Más común</div>
+        <div class="rc-title">IMSS — Ley 97</div>
+        <div class="rc-sub">Ingresaste después de junio 1997. Pensión por AFORE.</div>
+      </div>
+      <div class="regime-card" onclick="setRegime('73')" id="card-73">
+        <div class="rc-badge">Antes de 1997</div>
+        <div class="rc-title">IMSS — Ley 73</div>
+        <div class="rc-sub">Puedes elegir Ley 73 o Ley 97. Calculamos cuál conviene.</div>
+      </div>
+      <div class="regime-card" onclick="setRegime('ind')" id="card-ind">
+        <div class="rc-badge">Autónomo</div>
+        <div class="rc-title">Independiente</div>
+        <div class="rc-sub">Por cuenta propia. Modalidad 40 o ahorro voluntario.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="content">
+
+  <!-- FORMULARIO -->
+  <div class="form-card">
+
+    <div class="form-section">
+      <div class="section-label">Datos personales</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="edad">Edad actual</label>
+          <input type="number" id="edad" value="40" min="18" max="75"
+            inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+        </div>
+        <div class="field">
+          <label for="edadRetiro">Edad de retiro</label>
+          <input type="number" id="edadRetiro" value="65" min="55" max="75"
+            inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-label">Historial laboral</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="fechaInicio">Inicio de cotización</label>
+          <input type="date" id="fechaInicio" value="2005-01-01" oninput="recalc()">
+          <div class="hint">Primer día que cotizaste al IMSS</div>
+        </div>
+        <div class="field">
+          <label for="semanasExtra">Semanas extra</label>
+          <input type="number" id="semanasExtra" value="0" min="0"
+            inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          <div class="hint">Períodos fuera del sistema</div>
+        </div>
+        <div class="field field-full" id="row-ley73" style="display:none">
+          <label for="semanasPre97">Semanas antes de julio 1997</label>
+          <input type="number" id="semanasPre97" value="0" min="0"
+            inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          <div class="hint">Afecta el cálculo Ley 73</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-label">Ingresos</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="salarioNeto">Salario neto (MXN)</label>
+          <div class="prefix-field">
+            <span class="prefix">$</span>
+            <input type="number" id="salarioNeto" value="20000" min="1000"
+              inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          </div>
+          <div class="hint">Lo que llega a tu cuenta</div>
+        </div>
+        <div class="field">
+          <label for="sbc">Salario base (SBC)</label>
+          <div class="prefix-field">
+            <span class="prefix">$</span>
+            <input type="number" id="sbc" value="25000" min="1000"
+              inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          </div>
+          <div class="hint">Tu sueldo bruto mensual</div>
+        </div>
+        <div class="field field-full" id="row-mod40" style="display:none">
+          <label for="salarioMod40">Salario Modalidad 40 (MXN)</label>
+          <div class="prefix-field">
+            <span class="prefix">$</span>
+            <input type="number" id="salarioMod40" value="30000" min="0"
+              inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          </div>
+          <div class="hint">Salario que declaras en Mod. 40</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-label">Tu AFORE</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="saldoAfore">Saldo AFORE actual</label>
+          <div class="prefix-field">
+            <span class="prefix">$</span>
+            <input type="number" id="saldoAfore" value="250000" min="0"
+              inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          </div>
+          <div class="hint">Consúltalo en e-sar.com.mx</div>
+        </div>
+        <div class="field">
+          <label for="rendimiento">Rendimiento real (%)</label>
+          <input type="number" id="rendimiento" value="4" min="1" max="10" step="0.5"
+            inputmode="decimal" oninput="recalc()">
+          <div class="hint">Histórico SIEFORE: 3–5%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-label">Tu objetivo</div>
+      <div class="fields-grid">
+        <div class="field field-full">
+          <label for="metaPension">Pensión mensual que necesitas (MXN)</label>
+          <div class="prefix-field">
+            <span class="prefix">$</span>
+            <input type="number" id="metaPension" value="20000" min="1000"
+              inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          </div>
+          <div class="hint">¿Cuánto necesitas al mes para vivir bien?</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="toggle-row">
+          <div class="toggle-text">
+            <div class="toggle-label">Aportaciones voluntarias actuales</div>
+            <div class="toggle-sub">¿Ya depositas extra a tu AFORE?</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggleVol" onchange="toggleVolField()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div id="vol-field" style="display:none; margin-top:10px;">
+          <label style="font-size:12px;font-weight:600;color:var(--slate);display:block;margin-bottom:6px;">Aportación voluntaria mensual (MXN)</label>
+          <div class="prefix-field">
+            <span class="prefix">$</span>
+            <input type="number" id="apVolActual" value="1000" min="0"
+              inputmode="numeric" pattern="[0-9]*" oninput="recalc()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="calc-btn-wrap">
+        <button class="calc-btn" onclick="recalc()">
+          Calcular mi pensión
+          <span class="btn-sub">Se actualiza automáticamente al cambiar datos</span>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /form-card -->
+
+  <!-- RESULTADOS -->
+  <div class="results-panel" id="results-panel">
+    <div class="result-card">
+      <div class="empty-state">
+        <div class="es-icon">📊</div>
+        <p>Ingresa tus datos y presiona <strong>Calcular</strong> para ver tu diagnóstico de retiro.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <div class="disclaimer-inner">
+    <strong>Aviso:</strong> Herramienta de diagnóstico referencial. Estimaciones basadas en parámetros IMSS 2025 (Reforma LSS 2020, CONSAR, PMG vigente). No sustituye asesoría financiera profesional. Información oficial: <strong>e-sar.com.mx</strong> · Ibarra Consulting.
+  </div>
+</div>
+
+<script>
+// ── PARÁMETROS REGULATORIOS 2025 ──
+const P = {
+  PMG:    4345,
+  PMG_73: 5500,
+  SEMANAS_BASE: 1000,
+  SEMANAS_MAX:  1250,
+  SEM_INC: 25,
+  AP_TRAB: 0.01125,
+  CUOTA_SOCIAL: 870,
+  patronal(year) {
+    const t = {2022:6.67,2023:7.29,2024:8.10,2025:9.05,2026:10.09,2027:11.14,2028:12.09,2029:12.92,2030:13.875};
+    return (t[Math.min(Math.max(year,2022),2030)] || 13.875) / 100;
+  }
+};
+
+let regime = '97';
+
+function setRegime(r) {
+  regime = r;
+  ['97','73','ind'].forEach(x =>
+    document.getElementById('card-'+x).classList.toggle('active', x===r)
+  );
+  document.getElementById('row-ley73').style.display  = r==='73'  ? '' : 'none';
+  document.getElementById('row-mod40').style.display  = r==='ind' ? '' : 'none';
+  recalc();
+}
+
+function toggleVolField() {
+  const on = document.getElementById('toggleVol').checked;
+  document.getElementById('vol-field').style.display = on ? '' : 'none';
+  recalc();
+}
+
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+
+function semanasActuales() {
+  const f = $('fechaInicio').value;
+  const extra = num('semanasExtra');
+  if (!f) return extra;
+  const dias = Math.max(0, (new Date() - new Date(f)) / 864e5);
+  return Math.floor(dias/7) + extra;
+}
+
+function semanasMin(anioRetiro) {
+  return Math.min(P.SEMANAS_MAX, P.SEMANAS_BASE + (Math.max(2021,Math.min(2031,anioRetiro))-2021)*P.SEM_INC);
+}
+
+function proyectarSaldo(saldoIni, sbc, anios, apVol) {
+  let s = saldoIni;
+  const hoy = new Date().getFullYear();
+  const r = num('rendimiento')/100;
+  for (let a=0; a<anios; a++) {
+    const mens = sbc*(P.patronal(hoy+a)+P.AP_TRAB) + P.CUOTA_SOCIAL + apVol;
+    s = r > 0
+      ? s*(1+r) + mens*12 * ((1+r)-1)/r   // formula correcta anualidad
+      : s + mens*12;
+  }
+  return s;
+}
+
+function pension97(saldo) { return Math.max(P.PMG, saldo/240); }
+function pension73(semPre97, sbc) { return Math.max(P.PMG_73, sbc*0.017*(semPre97/52)); }
+
+const mxn = n => '$' + Math.round(n).toLocaleString('es-MX');
+
+function recalc() {
+  const edad       = num('edad');
+  const edadR      = num('edadRetiro');
+  const sbc        = num('sbc');
+  const saldo0     = num('saldoAfore');
+  const meta       = num('metaPension');
+  const semPre97   = num('semanasPre97');
+  const apVol      = $('toggleVol').checked ? num('apVolActual') : 0;
+
+  if (!edad || edadR <= edad || !sbc) return;
+
+  const anios      = edadR - edad;
+  const anioR      = new Date().getFullYear() + anios;
+  const semAct     = semanasActuales();
+  const semReq     = semanasMin(anioR);
+
+  const saldoF     = proyectarSaldo(saldo0, sbc, anios, apVol);
+  const p97        = pension97(saldoF);
+  const p73        = (regime==='73' && semPre97>0) ? pension73(semPre97, sbc) : null;
+  const pEfectiva  = (p73 && p73>p97) ? p73 : p97;
+  const leyLabel   = (p73 && p73>p97) ? 'Ley 73' : 'Ley 97 / AFORE';
+
+  const brecha     = Math.max(0, meta - pEfectiva);
+  const pct        = Math.min(100, pEfectiva/meta*100);
+
+  // Aportación voluntaria para cerrar brecha
+  let apNec = 0;
+  if (brecha > 0) {
+    const sMetaTotal = meta * 240;
+    const faltante   = sMetaTotal - saldoF;
+    const r          = num('rendimiento')/100;
+    apNec = r>0 && anios>0
+      ? faltante / (((Math.pow(1+r,anios)-1)/r)*12)
+      : faltante / (anios*12);
+    apNec = Math.max(0, apNec);
+  }
+
+  // Escenarios
+  const escEdades = [60, 63, 65];
+  const esc = escEdades.map(e => ({
+    edad: e,
+    p: e>edad ? pension97(proyectarSaldo(saldo0, sbc, e-edad, apVol)) : null
+  }));
+
+  // Fiscal
+  const deducMax   = Math.min(sbc*12*0.10, 5*113.14*365);
+  const ahFiscal   = Math.min(apVol*12, deducMax) * 0.30;
+
+  // Estado semanas
+  const semSt = semAct>=semReq ? 'ok' : semAct>=semReq*0.7 ? 'warn' : 'bad';
+  const bSt   = brecha===0 ? 'good' : pct>=70 ? 'warn' : 'bad';
+  const bIcon = brecha===0 ? '✅' : pct>=70 ? '⚠️' : '🚨';
+  const bMsg  = brecha===0
+    ? 'Tu pensión estimada cubre tu objetivo. ¡Bien encaminado!'
+    : `Te faltan ${mxn(brecha)}/mes para alcanzar tu objetivo.`;
+
+  $('results-panel').innerHTML = `
+    <div class="result-card">
+      <div class="result-header">
+        <h3>Pensión mensual estimada</h3>
+        <div class="big-num">${mxn(pEfectiva)}</div>
+        <div class="big-sub">A los ${edadR} años · pesos de hoy · ${leyLabel}</div>
+      </div>
+      <div class="result-body">
+        <div class="stat-row"><span class="s-label">Saldo AFORE proyectado</span><span class="s-val">${mxn(saldoF)}</span></div>
+        <div class="stat-row"><span class="s-label">Años para el retiro</span><span class="s-val">${anios} años</span></div>
+        <div class="stat-row"><span class="s-label">Pensión Mínima Garantizada</span><span class="s-val" style="color:var(--slate-light)">${mxn(P.PMG)}/mes</span></div>
+        ${p73 ? `
+        <div class="stat-row"><span class="s-label">Opción Ley 73</span><span class="s-val ${p73>p97?'good':''}">${mxn(p73)}/mes${p73>p97?' ← Conviene':''}</span></div>
+        <div class="stat-row"><span class="s-label">Opción Ley 97 / AFORE</span><span class="s-val ${p97>=p73?'good':''}">${mxn(p97)}/mes${p97>=p73?' ← Conviene':''}</span></div>
+        `:''}
+      </div>
+    </div>
+
+    <div class="brecha-card">
+      <div class="brecha-top">
+        <h3>Brecha de retiro</h3>
+        <div class="brecha-amounts">
+          <div class="ba-item"><div class="ba-label">TU OBJETIVO</div><div class="ba-val">${mxn(meta)}</div></div>
+          <div class="ba-sep">→</div>
+          <div class="ba-item"><div class="ba-label">ESTIMADO</div><div class="ba-val gold">${mxn(pEfectiva)}</div></div>
+        </div>
+        <div class="thermo-track"><div class="thermo-fill" style="width:${pct}%"></div></div>
+        <div class="thermo-labels">
+          <span>$0</span>
+          <span class="pct">${Math.round(pct)}% cubierto</span>
+          <span>${mxn(meta)}</span>
+        </div>
+      </div>
+      <div class="brecha-body">
+        <div class="brecha-gap-box">
+          <div class="brecha-icon ${bSt}">${bIcon}</div>
+          <div class="brecha-gap-text">
+            <div class="main">${bMsg}</div>
+            <div class="sub">${brecha>0?'Brecha mensual: '+mxn(brecha):'Mantén o aumenta tu ritmo de ahorro.'}</div>
+          </div>
+        </div>
+        ${brecha>0?`
+        <div class="stat-row"><span class="s-label">Brecha mensual</span><span class="s-val bad">${mxn(brecha)}</span></div>
+        <div class="stat-row"><span class="s-label">Brecha anual</span><span class="s-val bad">${mxn(brecha*12)}</span></div>
+        `:''}
+      </div>
+    </div>
+
+    <div class="ap-vol-card">
+      <h3>Simulador de aportación voluntaria</h3>
+      <div class="ap-desc">${brecha>0
+        ? `Para cerrar tu brecha necesitas aprox. <strong style="color:var(--gold-light)">${mxn(apNec)}/mes</strong> extra en tu AFORE.`
+        : `Tu pensión ya cubre tu objetivo. Simula cuánto más podrías acumular.`}</div>
+      <div class="vol-slider-row">
+        <input type="range" id="sliderVol" min="0" max="10000" step="500"
+          value="${Math.min(10000,Math.round(apNec/500)*500)}"
+          oninput="updateVol(this.value)">
+        <div class="vol-amount" id="vol-disp">${mxn(Math.min(10000,Math.round(apNec/500)*500))}</div>
+      </div>
+      <div class="vol-impact" id="vol-imp">Mueve el slider para simular el impacto.</div>
+      ${apVol>0 && ahFiscal>0 ? `<div class="fiscal-note">💡 Tu aportación actual puede darte un <strong>ahorro fiscal estimado de ${mxn(ahFiscal)}/año</strong> en ISR (deducible hasta 10% ingreso o 5 UMAs).</div>`:''}
+    </div>
+
+    <div class="semanas-card">
+      <h3>Semanas cotizadas</h3>
+      <div class="stat-row"><span class="s-label">Tus semanas (estimadas)</span><span class="s-val">${Math.round(semAct).toLocaleString('es-MX')}</span></div>
+      <div class="stat-row"><span class="s-label">Requeridas al retiro (${anioR})</span><span class="s-val">${semReq.toLocaleString('es-MX')}</span></div>
+      <div class="sem-progress"><div class="sem-fill ${semSt}" style="width:${Math.min(100,semAct/semReq*100)}%"></div></div>
+      <div class="sem-footer">
+        <span>0</span>
+        <span style="color:${semSt==='ok'?'var(--success)':semSt==='warn'?'var(--warning)':'var(--danger)'}">
+          ${semAct>=semReq?'✓ Tienes las semanas suficientes':'Faltan '+Math.round(semReq-semAct)+' semanas'}
+        </span>
+        <span>${semReq}</span>
+      </div>
+      <div class="sem-alerta">
+        El mínimo sube 25 semanas/año hasta 1,250 en 2031.
+        ${semAct<semReq?'<strong>Sin el mínimo no accedes a pensión — solo a devolución del saldo AFORE.</strong>':''}
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-body">
+        <div class="section-label" style="margin-bottom:12px">Escenarios por edad de retiro</div>
+        <div class="escenarios-grid">
+          ${esc.map(e=>`
+          <div class="escenario-box ${e.edad===edadR?'active':''}">
+            <div class="e-label">Retiro a los</div>
+            <div class="e-age">${e.edad}</div>
+            <div class="e-pension">${e.p?mxn(e.p):'—'}</div>
+            <div class="e-sub">/mes est.</div>
+          </div>`).join('')}
+        </div>
+        <div style="font-size:11px;color:var(--slate-light);margin-top:10px;line-height:1.5">
+          Cada año extra de cotización aumenta tu saldo acumulado y reduce el tiempo de consumo.
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Actualiza slider
+  const sl = $('sliderVol');
+  if (sl) {
+    const initVal = Math.min(10000, Math.round(apNec/500)*500);
+    sl.value = initVal;
+    updateVol(initVal, saldoF, pEfectiva);
+  }
+}
+
+function updateVol(val, baseSaldo, basePension) {
+  const vd = $('vol-disp'), vi = $('vol-imp');
+  if (!vd) return;
+  vd.textContent = mxn(parseInt(val));
+
+  const edad  = num('edad'), edadR = num('edadRetiro');
+  const sbc   = num('sbc'),  saldo0 = num('saldoAfore');
+  const meta  = num('metaPension');
+  const anios = edadR - edad;
+
+  const sN  = proyectarSaldo(saldo0, sbc, anios, parseInt(val));
+  const pN  = pension97(sN);
+  const base = basePension || pension97(proyectarSaldo(saldo0, sbc, anios, 0));
+  const dif  = pN - base;
+
+  vi.innerHTML = `Aportando <span class="vi-num">${mxn(parseInt(val))}/mes</span> extra,
+    tu pensión estimada sería <span class="vi-num">${mxn(pN)}/mes</span>${dif>0?` (+${mxn(dif)}/mes)`:''}
+    .${pN>=meta?' <strong style="color:var(--success)">✓ Alcanzas tu objetivo.</strong>':''}`;
+}
+
+window.addEventListener('load', recalc);
+</script>
+</body>
+</html>
